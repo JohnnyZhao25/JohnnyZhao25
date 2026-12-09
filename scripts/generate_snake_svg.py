@@ -427,26 +427,14 @@ def compress_segment_stops(
     return stops
 
 
-def lerp_hex(c1: str, c2: str, t: float) -> str:
-    """Linearly interpolate between two #RRGGBB colors."""
-    r1, g1, b1 = int(c1[1:3], 16), int(c1[3:5], 16), int(c1[5:7], 16)
-    r2, g2, b2 = int(c2[1:3], 16), int(c2[3:5], 16), int(c2[5:7], 16)
-    r = round(r1 + (r2 - r1) * t)
-    g = round(g1 + (g2 - g1) * t)
-    b = round(b1 + (b2 - b1) * t)
-    return f"#{r:02x}{g:02x}{b:02x}"
-
-
-def pick_cyber_spectrum_color(col: int, row: int, stops: list[str]) -> str:
-    """Smooth left-to-right cyber spectrum with subtle diagonal depth."""
-    min_col = 3
-    max_col = COLS - 4
-    t = (col - min_col + (row - 1) * 0.45) / (max_col - min_col + 1.8)
-    t = max(0.0, min(1.0, t))
-    scaled = t * (len(stops) - 1)
-    idx = min(int(scaled), len(stops) - 2)
-    frac = scaled - idx
-    return lerp_hex(stops[idx], stops[idx + 1], frac)
+def pick_final_shade(col: int, row: int, shades: list[str]) -> str:
+    """Deterministic readable purple shade variation per cell (GitHub heatmap style)."""
+    val = (col * 7 + row * 13) % 5
+    if val == 0:
+        return shades[2]
+    if val in (1, 2):
+        return shades[1]
+    return shades[0]
 
 
 def render_svg(
@@ -459,20 +447,20 @@ def render_svg(
         bg_frame = "none"
         empty_color = "#ebedf0"
         flash_color = "#d8b4fe"
-        spectrum = ["#a855f7", "#9333ea", "#7c3aed", "#4f46e5"]
-        snake_colors = ["#4c1d95", "#6d28d9", "#7c3aed", "#a855f7", "#c084fc"]
-        bar_grad = ("#a855f7", "#7c3aed", "#4f46e5")
+        shades = ["#a855f7", "#9333ea", "#6b21a8"]
+        snake_color = "#2e1065"
+        bar_color = "#c084fc"
         bar_track = "#ebedf0"
-        glow_opacity = "0.24"
+        glow_opacity = "0.22"
     elif theme == "dark":
         bg_frame = "none"
         empty_color = "#181624"
-        flash_color = "#f0abfc"
-        spectrum = ["#c084fc", "#a855f7", "#8b5cf6", "#6366f1"]
-        snake_colors = ["#ffffff", "#f5d0fe", "#e879f9", "#a855f7", "#7c3aed"]
-        bar_grad = ("#c084fc", "#8b5cf6", "#6366f1")
+        flash_color = "#e9d5ff"
+        shades = ["#9333ea", "#c084fc", "#6b21a8"]
+        snake_color = "#f3e8ff"
+        bar_color = "#9333ea"
         bar_track = "#1e1b2e"
-        glow_opacity = "0.65"
+        glow_opacity = "0.55"
     else:
         raise ValueError(theme)
 
@@ -485,7 +473,7 @@ def render_svg(
         pct = (step_idx / total_steps) * ACTIVE_PCT
         pct_flash = min(pct + 0.7, HOLD_PCT - 0.5)
         pct_settle = min(pct + 2.0, HOLD_PCT - 0.1)
-        final_color = pick_cyber_spectrum_color(cell[0], cell[1], spectrum)
+        final_color = pick_final_shade(cell[0], cell[1], shades)
         cls = f"c{cell[0]}_{cell[1]}"
         cell_class_map[cell] = cls
 
@@ -501,8 +489,8 @@ def render_svg(
             f".{cls}{{animation:k{cls} {DURATION_SEC:.0f}s linear infinite}}"
         )
 
-    seg_sizes = [11.5, 9.8, 8.4, 7.0, 5.6]
-    seg_radii = [3.2, 2.6, 2.2, 1.9, 1.6]
+    seg_sizes = [11.2, 9.6, 8.2, 7.0, 5.8]
+    seg_radii = [3.0, 2.5, 2.2, 2.0, 1.8]
     start_pt = path[0]
     extended = [
         (start_pt[0] - 4, start_pt[1]),
@@ -547,7 +535,7 @@ def render_svg(
 
         css_parts.append(f"@keyframes s{k}{{{''.join(stop_rules)}}}")
         css_parts.append(
-            f".s{k}{{fill:{snake_colors[k]};animation:s{k} {DURATION_SEC:.0f}s linear infinite}}"
+            f".s{k}{{fill:{snake_color};animation:s{k} {DURATION_SEC:.0f}s linear infinite}}"
         )
         filter_attr = ' filter="url(#hud-glow)"' if k == 0 else ""
         snake_rects.append(
@@ -563,7 +551,7 @@ def render_svg(
         f"}}"
     )
     css_parts.append(
-        f".pbar{{fill:url(#cyber-bar);transform-origin:0 0;animation:bar {DURATION_SEC:.0f}s linear infinite}}"
+        f".pbar{{fill:{bar_color};transform-origin:0 0;animation:bar {DURATION_SEC:.0f}s linear infinite}}"
     )
 
     grid_rects: list[str] = []
@@ -590,13 +578,8 @@ def render_svg(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {VIEW_W} {VIEW_H}" width="100%" role="img" aria-label="{WORD} cyber contribution grid snake animation">\n'
         f"<defs>\n"
         f'  <clipPath id="grid-clip"><rect x="{PAD_X}" y="{PAD_Y}" width="{GRID_W}" height="{GRID_H}" rx="2"/></clipPath>\n'
-        f'  <linearGradient id="cyber-bar" x1="0%" y1="0%" x2="100%" y2="0%">\n'
-        f'    <stop offset="0%" stop-color="{bar_grad[0]}"/>\n'
-        f'    <stop offset="50%" stop-color="{bar_grad[1]}"/>\n'
-        f'    <stop offset="100%" stop-color="{bar_grad[2]}"/>\n'
-        f"  </linearGradient>\n"
         f'  <filter id="hud-glow" x="-40%" y="-40%" width="180%" height="180%">\n'
-        f'    <feGaussianBlur stdDeviation="2.2" result="blur"/>\n'
+        f'    <feGaussianBlur stdDeviation="2.0" result="blur"/>\n'
         f'    <feFlood flood-color="{flash_color}" flood-opacity="{glow_opacity}" result="tint"/>\n'
         f'    <feComposite in="tint" in2="blur" operator="in" result="glow"/>\n'
         f"    <feMerge><feMergeNode in=\"glow\"/><feMergeNode in=\"SourceGraphic\"/></feMerge>\n"
