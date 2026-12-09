@@ -458,20 +458,20 @@ def render_svg(
     if theme == "light":
         bg_frame = "none"
         empty_color = "#ebedf0"
-        flash_color = "#7dd3fc"
-        spectrum = ["#38bdf8", "#0ea5e9", "#2563eb", "#6366f1"]
-        snake_colors = ["#1e40af", "#2563eb", "#3b82f6", "#60a5fa", "#93c5fd"]
-        bar_grad = ("#38bdf8", "#2563eb", "#6366f1")
+        flash_color = "#d8b4fe"
+        spectrum = ["#a855f7", "#9333ea", "#7c3aed", "#4f46e5"]
+        snake_colors = ["#4c1d95", "#6d28d9", "#7c3aed", "#a855f7", "#c084fc"]
+        bar_grad = ("#a855f7", "#7c3aed", "#4f46e5")
         bar_track = "#ebedf0"
         glow_opacity = "0.24"
     elif theme == "dark":
-        bg_frame = "#0b101b"
-        empty_color = "#151d2e"
-        flash_color = "#a5f3fc"
-        spectrum = ["#22d3ee", "#38bdf8", "#3b82f6", "#818cf8"]
-        snake_colors = ["#ffffff", "#67e8f9", "#38bdf8", "#3b82f6", "#818cf8"]
-        bar_grad = ("#22d3ee", "#3b82f6", "#818cf8")
-        bar_track = "#1e293b"
+        bg_frame = "none"
+        empty_color = "#181624"
+        flash_color = "#f0abfc"
+        spectrum = ["#c084fc", "#a855f7", "#8b5cf6", "#6366f1"]
+        snake_colors = ["#ffffff", "#f5d0fe", "#e879f9", "#a855f7", "#7c3aed"]
+        bar_grad = ("#c084fc", "#8b5cf6", "#6366f1")
+        bar_track = "#1e1b2e"
         glow_opacity = "0.65"
     else:
         raise ValueError(theme)
