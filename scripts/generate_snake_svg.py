@@ -446,21 +446,21 @@ def render_svg(
     if theme == "light":
         bg_frame = "none"
         empty_color = "#ebedf0"
-        flash_color = "#d8b4fe"
-        shades = ["#a855f7", "#9333ea", "#6b21a8"]
-        snake_color = "#2e1065"
-        bar_color = "#c084fc"
+        flash_color = "#67e8f9"
+        shades = ["#0ea5e9", "#0284c7", "#0369a1"]
+        snake_color = "#0c4a6e"
+        bar_color = "#0ea5e9"
         bar_track = "#ebedf0"
         glow_opacity = "0.22"
     elif theme == "dark":
         bg_frame = "none"
-        empty_color = "#181624"
-        flash_color = "#e9d5ff"
-        shades = ["#9333ea", "#c084fc", "#6b21a8"]
-        snake_color = "#f3e8ff"
-        bar_color = "#9333ea"
-        bar_track = "#1e1b2e"
-        glow_opacity = "0.55"
+        empty_color = "#161b22"
+        flash_color = "#cffafe"
+        shades = ["#06b6d4", "#22d3ee", "#0284c7"]
+        snake_color = "#f0f9ff"
+        bar_color = "#22d3ee"
+        bar_track = "#21262d"
+        glow_opacity = "0.50"
     else:
         raise ValueError(theme)
 
